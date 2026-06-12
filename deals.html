@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exclusive Deals & Services | CZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="script.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: #09090b;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .deals-header {
+            text-align: center;
+            padding: 100px 20px 60px;
+        }
+
+        .deals-header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ef4444, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .deals-header p {
+            color: #a1a1aa;
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto 100px;
+            padding: 0 40px;
+        }
+
+        .deal-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+        }
+
+        .deal-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .deal-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: var(--accent);
+            transition: all 0.3s;
+        }
+
+        .deal-card:hover .deal-icon {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .deal-card h3 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .deal-card p {
+            color: #a1a1aa;
+            font-size: 1.05rem;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .deal-card:hover p {
+            max-height: 100px;
+            opacity: 1;
+            margin-top: 16px;
+            margin-bottom: 24px;
+        }
+
+        .deal-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+
+        .deal-card:hover .deal-footer {
+            opacity: 1;
+            gap: 12px;
+        }
+
+
+        /* Coming Soon style */
+        .coming-soon {
+            opacity: 0.6;
+            cursor: default;
+        }
+        .coming-soon:hover {
+            transform: none;
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: none;
+        }
+
+        .back-home {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="top-actions">
+        <a href="javascript:void(0)" class="top-action-link" id="contact-btn">
+            <i data-lucide="mail"></i>
+            Contact
+        </a>
+    </div>
+
+    <a href="index.html" class="back-home">
+        <i data-lucide="arrow-left"></i>
+        Back Home
+    </a>
+
+
+    <div class="deals-header">
+        <h1>Exclusive Deals</h1>
+        <p>A curated collection of premium services and handpicked opportunities tailored for our elite members.</p>
+    </div>
+
+    <div class="deals-grid">
+        <!-- Matrimony Service -->
+        <div class="deal-card" style="--accent: #f43f5e;" onclick="handleCardClick('matches.html')">
+            <div class="deal-icon">
+                <i data-lucide="heart"></i>
+            </div>
+            <h3>Matrimony</h3>
+            <p>Find your perfect life partner through our premium matchmaking network.</p>
+            <div class="deal-footer">
+                <span>Open Portal</span>
+                <i data-lucide="arrow-right"></i>
+            </div>
+        </div>
+
+        <!-- Placeholder for Future Services -->
+        <div class="deal-card coming-soon" style="--accent: #6366f1;">
+            <div class="deal-icon">
+                <i data-lucide="sparkles"></i>
+            </div>
+            <h3>Coming Soon</h3>
+            <p>We are handpicking more exclusive deals for you. Stay tuned!</p>
+            <div class="deal-footer">
+                <span>Stay Tuned</span>
+                <i data-lucide="lock"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        DataStore.checkAuth();
+        lucide.createIcons();
+
+        function handleCardClick(url) {
+            if (DataStore.getSession()) {
+                window.location.href = url;
+            } else {
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

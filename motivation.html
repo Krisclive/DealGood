@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Motivation | CZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="script.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: #09090b;
+            color: #ffffff;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .motivation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #18181b 0%, #09090b 100%);
+        }
+
+        .quote-viewer {
+            width: 100%;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scrolling-quote {
+            position: absolute;
+            width: 85%;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 700;
+            font-style: italic;
+            color: #ffffff;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: translateX(100vw);
+            animation: moveAndPause 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: pre-wrap; /* Preserves spaces and newlines */
+        }
+
+        @keyframes moveAndPause {
+            0% { transform: translateX(100vw); opacity: 0; }
+            33% { transform: translateX(0); opacity: 1; } /* 2s Move In */
+            66% { transform: translateX(0); opacity: 1; } /* 2s Pause */
+            100% { transform: translateX(-100vw); opacity: 0; } /* 2s Move Out */
+        }
+
+        .back-home {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+
+        .accent-glow {
+            position: absolute;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #quote-text {
+            background: linear-gradient(to right, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-actions">
+        <a href="javascript:void(0)" class="top-action-link" id="contact-btn">
+            <i data-lucide="mail"></i>
+            Contact
+        </a>
+    </div>
+
+    <a href="index.html" class="back-home">
+        <i data-lucide="arrow-left"></i>
+        Back Home
+    </a>
+
+
+    <div class="motivation-container">
+        <div class="accent-glow"></div>
+        <div class="quote-viewer">
+            <div class="scrolling-quote" id="quote-container">
+                <span id="quote-text">All Hardworkers are not winners , but All Winners are Hardworkers</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        DataStore.checkAuth();
+        lucide.createIcons();
+
+        async function updateQuote() {
+            // Refresh quotes list from store in case it changed in admin
+            const freshQuotes = await DataStore.getQuotes();
+            if (freshQuotes && freshQuotes.length > 0) quotes = freshQuotes.map(q => q.text);
+            
+            index = (index + 1) % quotes.length;
+            text.innerText = quotes[index];
+        }
+
+        async function initMotivation() {
+            const initialQuotes = await DataStore.getQuotes();
+            if (initialQuotes && initialQuotes.length > 0) {
+                quotes = initialQuotes.map(q => q.text);
+            }
+            text.innerText = quotes[0];
+        }
+
+        initMotivation();
+
+        // Listen for the end of the animation to swap the text
+        container.addEventListener('animationiteration', () => {
+            updateQuote();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Services | CZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="home-page">
+
+
+
+
+    <div class="top-actions">
+        <div id="auth-links" style="display: flex; gap: 20px; align-items: center;">
+            <a href="signup.html" class="top-action-link" id="signup-link">
+                <i data-lucide="user-plus"></i>
+                Register
+            </a>
+            <a href="login.html" class="top-action-link" id="login-link">
+                <i data-lucide="log-in"></i>
+                Login
+            </a>
+            <button onclick="DataStore.logout()" class="top-action-link" id="logout-btn" style="display:none; background:none; border:none; cursor:pointer;">
+                <i data-lucide="log-out"></i>
+                Logout
+            </button>
+            <a href="admin.html" class="top-action-link" id="admin-dash-link" style="display:none;">
+                <i data-lucide="layout"></i>
+                Dashboard
+            </a>
+        </div>
+        <a href="javascript:void(0)" class="top-action-link" id="contact-btn">
+            <i data-lucide="mail"></i>
+            Contact
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="card-grid">
+            <!-- Consultancy Card -->
+            <div class="card fade-in" id="card-consultancy" style="--accent: #0ea5e9;" onclick="handleCardClick('consultancy.html')">
+                <div class="card-icon">
+                    <i data-lucide="briefcase"></i>
+                </div>
+                <h3>Consultancy</h3>
+                <p>Expert guidance to navigate complex business landscapes and drive strategic growth.</p>
+                <div class="card-footer">
+                    <span>Get Started</span>
+                    <i data-lucide="arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Projects Card -->
+            <div class="card fade-in" id="card-projects" style="--accent: #8b5cf6;">
+                <div class="card-icon">
+                    <i data-lucide="layers"></i>
+                </div>
+                <h3>Projects</h3>
+                <p>Innovative solutions delivered with precision, from concept to final execution.</p>
+                <div class="card-footer">
+                    <span>Explore</span>
+                    <i data-lucide="arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Money Card -->
+            <div class="card fade-in" id="card-money" style="--accent: #10b981;">
+                <div class="card-icon">
+                    <i data-lucide="trending-up"></i>
+                </div>
+                <h3>Money</h3>
+                <p>Strategic financial management and investment insights to build lasting wealth.</p>
+                <div class="card-footer">
+                    <span>Analyze</span>
+                    <i data-lucide="arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Motivation Card -->
+            <div class="card fade-in" id="card-motivation" style="--accent: #f59e0b;" onclick="handleCardClick('motivation.html')">
+                <div class="card-icon">
+                    <i data-lucide="zap"></i>
+                </div>
+                <h3>Motivation</h3>
+                <p>Fueling your drive with inspiration and discipline to reach your highest potential.</p>
+                <div class="card-footer">
+                    <span>Get Inspired</span>
+                    <i data-lucide="arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Online Training Card -->
+            <div class="card fade-in" id="card-training" style="--accent: #ec4899;">
+                <div class="card-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <h3>Online Training</h3>
+                <p>Master new skills with our comprehensive and interactive online learning modules.</p>
+                <div class="card-footer">
+                    <span>Start Learning</span>
+                    <i data-lucide="arrow-right"></i>
+                </div>
+            </div>
+
+            <!-- Other Good Deals Card -->
+            <div class="card fade-in" id="card-deals" style="--accent: #ef4444;" onclick="handleCardClick('deals.html')">
+                <div class="card-icon">
+                    <i data-lucide="gift"></i>
+                </div>
+                <h3>Other good deals</h3>
+                <p>Exclusive collection of premium services including Matrimony and more.</p>
+                <div class="card-footer">
+                    <span>View All Deals</span>
+                    <i data-lucide="arrow-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Session Awareness
+        const session = DataStore.getSession();
+        
+        function handleCardClick(url) {
+            if (session) {
+                window.location.href = url;
+            } else {
+                window.location.href = 'login.html';
+            }
+        }
+
+        if (session) {
+            document.getElementById('login-link').style.display = 'none';
+            document.getElementById('signup-link').style.display = 'none';
+            document.getElementById('logout-btn').style.display = 'flex';
+            
+            if (session.role === 'admin') {
+                document.getElementById('admin-dash-link').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>

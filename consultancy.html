@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultancy Portal | CZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="script.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .portal-container {
+            max-width: 900px;
+            width: 100%;
+            margin: 60px auto;
+            background: white;
+            padding: 48px;
+            border-radius: 40px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .portal-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .portal-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0ea5e9;
+            margin-bottom: 12px;
+        }
+
+        .portal-header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .role-selector {
+            display: flex;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 20px;
+            margin-bottom: 48px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 16px;
+            transition: all 0.3s;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .role-btn.active {
+            background: white;
+            color: #0ea5e9;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .section-group {
+            margin-bottom: 48px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #0ea5e9;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .portal-container {
+                padding: 24px;
+                margin: 20px;
+                width: calc(100% - 40px);
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .input-group input, 
+        .input-group select, 
+        .input-group textarea {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: #1e293b;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus, 
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+        }
+
+        select option {
+            background-color: white;
+            color: #1e293b;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.2);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(14, 165, 233, 0.4);
+            background: #0284c7;
+        }
+
+        .back-home {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .back-home:hover {
+            background: #f1f5f9;
+            transform: translateX(-5px);
+        }
+
+
+        .hidden { display: none; }
+
+        .registration-hero-image {
+            width: 220px;
+            height: auto;
+            margin: 0 auto 30px auto;
+            display: block;
+            animation: pulse-glow-blue 2.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(14, 165, 233, 0.3));
+        }
+
+        @keyframes pulse-glow-blue {
+            0% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(14, 165, 233, 0.3)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 25px rgba(14, 165, 233, 0.5)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(14, 165, 233, 0.3)); }
+        }
+
+        .required-star {
+            color: #0ea5e9;
+            margin-left: 2px;
+            font-weight: bold;
+        }
+
+        /* Resume Upload Styling */
+        .resume-upload {
+            border: 2px dashed #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            margin-top: 10px;
+        }
+
+        .resume-upload:hover {
+            border-color: #0ea5e9;
+            background: rgba(14, 165, 233, 0.05);
+        }
+
+        .resume-upload i {
+            color: #0ea5e9;
+            width: 40px;
+            height: 40px;
+        }
+
+        .resume-upload p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        #resume-input {
+            display: none;
+        }
+
+        #file-name {
+            color: #0ea5e9;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-actions">
+        <a href="javascript:void(0)" class="top-action-link" id="contact-btn">
+            <i data-lucide="mail"></i>
+            Contact
+        </a>
+    </div>
+
+    <a href="index.html" class="back-home">
+        <i data-lucide="arrow-left"></i>
+        Back Home
+    </a>
+
+
+    <div class="container">
+        <div class="portal-container">
+            <div class="portal-header">
+                <img src="free_registration.png" alt="Free Registration" class="registration-hero-image">
+                <h1>Professional Consultancy</h1>
+                <p>Bridging the gap between elite talent and global opportunities.</p>
+            </div>
+
+            <div class="role-selector">
+                <button class="role-btn active" id="btn-employee" onclick="setRole('employee')">
+                    <i data-lucide="user"></i>
+                    Job Seeker
+                </button>
+                <button class="role-btn" id="btn-employer" onclick="setRole('employer')">
+                    <i data-lucide="building"></i>
+                    Employer
+                </button>
+            </div>
+
+            <form id="consultancy-form">
+                <!-- Shared Account Info -->
+                <div class="section-group">
+                    <div class="section-title">
+                        <i data-lucide="shield-check"></i>
+                        Account Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="email">Email Address <span class="required-star">*</span></label>
+                            <input type="email" id="email" placeholder="name@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="password">Password <span class="required-star">*</span></label>
+                            <input type="password" id="password" placeholder="••••••••" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="phone">Phone Number <span class="required-star">*</span></label>
+                            <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Seeker Sections -->
+                <div id="employee-sections" class="form-section active">
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="user-circle"></i>
+                            Personal Details
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="fullname">Full Name <span class="required-star">*</span></label>
+                                <input type="text" id="fullname" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="dob">Date of Birth <span class="required-star">*</span></label>
+                                <input type="date" id="dob" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="gender">Gender <span class="required-star">*</span></label>
+                                <select id="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="address">Current Address</label>
+                                <input type="text" id="address" placeholder="City, State, Country">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="graduation-cap"></i>
+                            Education Details
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="qualification">Highest Qualification <span class="required-star">*</span></label>
+                                <input type="text" id="qualification" placeholder="e.g. Master's in CS" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="college">College / University <span class="required-star">*</span></label>
+                                <input type="text" id="college" placeholder="University name" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="passout_year">Year of Passing <span class="required-star">*</span></label>
+                                <input type="number" id="passout_year" placeholder="e.g. 2022" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="cgpa">Percentage / CGPA <span class="required-star">*</span></label>
+                                <input type="text" id="cgpa" placeholder="e.g. 8.5 or 85%" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="briefcase"></i>
+                            Work Experience
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="total_exp">Total Experience (Years)</label>
+                                <input type="number" step="0.5" id="total_exp" placeholder="e.g. 3.5">
+                            </div>
+                            <div class="input-group">
+                                <label for="prev_company">Current/Previous Company</label>
+                                <input type="text" id="prev_company" placeholder="Company name">
+                            </div>
+                            <div class="input-group">
+                                <label for="current_salary">Current Salary (LPA)</label>
+                                <input type="number" id="current_salary" placeholder="e.g. 12">
+                            </div>
+                            <div class="input-group">
+                                <label for="job_responsibilities">Key Responsibilities</label>
+                                <textarea id="job_responsibilities" rows="2" placeholder="Briefly describe your role..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="award"></i>
+                            Skills & Certifications
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="tech_skills">Technical Skills</label>
+                                <input type="text" id="tech_skills" placeholder="e.g. Java, Python, AWS">
+                            </div>
+                            <div class="input-group">
+                                <label for="soft_skills">Soft Skills</label>
+                                <input type="text" id="soft_skills" placeholder="e.g. Communication, Leadership">
+                            </div>
+                            <div class="input-group" style="grid-column: span 2;">
+                                <label for="certifications">Certifications</label>
+                                <textarea id="certifications" rows="2" placeholder="List any relevant certifications..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="map-pin"></i>
+                            Job Preferences
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="expected_salary">Expected Salary (LPA)</label>
+                                <input type="number" id="expected_salary" placeholder="e.g. 15">
+                            </div>
+                            <div class="input-group">
+                                <label for="pref_location">Preferred Location</label>
+                                <input type="text" id="pref_location" placeholder="e.g. Remote, Bangalore">
+                            </div>
+                            <div class="input-group">
+                                <label for="shift_pref">Shift Preference</label>
+                                <select id="shift_pref">
+                                    <option value="day">Day Shift</option>
+                                    <option value="night">Night Shift</option>
+                                    <option value="flexible">Flexible</option>
+                                    <option value="remote">Remote Only</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="notice_period">Notice Period <span class="required-star">*</span></label>
+                                <select id="notice_period" required>
+                                    <option value="immediate">Immediate</option>
+                                    <option value="15days">15 Days</option>
+                                    <option value="30days">30 Days</option>
+                                    <option value="60days">60 Days</option>
+                                    <option value="90days">90 Days</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="linkedin_url">LinkedIn Profile URL</label>
+                                <input type="url" id="linkedin_url" placeholder="https://linkedin.com/in/yourprofile">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resume Upload Section -->
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="file-text"></i>
+                            Resume / CV <span class="required-star">*</span>
+                        </div>
+                        <label for="resume-input" class="resume-upload" id="upload-label">
+                            <i data-lucide="upload-cloud"></i>
+                            <p>Click or drag to upload your Resume (PDF/Doc)</p>
+                            <span id="file-name"></span>
+                        </label>
+                        <input type="file" id="resume-input" accept=".pdf,.doc,.docx" required>
+                    </div>
+                </div>
+
+                <!-- Employer Sections -->
+                <div id="employer-sections" class="form-section">
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="building-2"></i>
+                            Company Information
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="contact_person">Contact Person Name <span class="required-star">*</span></label>
+                                <input type="text" id="contact_person" placeholder="John Doe" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="company_name">Company Name <span class="required-star">*</span></label>
+                                <input type="text" id="company_name" placeholder="Acme Corp" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="industry">Industry Type <span class="required-star">*</span></label>
+                                <input type="text" id="industry" placeholder="e.g. FinTech, Healthcare" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="company_location">Headquarters Location <span class="required-star">*</span></label>
+                                <input type="text" id="company_location" placeholder="e.g. San Francisco, CA" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="company_website">Company Website</label>
+                                <input type="url" id="company_website" placeholder="https://www.acme.com">
+                            </div>
+                            <div class="input-group">
+                                <label for="company_size">Company Size <span class="required-star">*</span></label>
+                                <select id="company_size" required>
+                                    <option value="1-10">1-10 employees</option>
+                                    <option value="11-50">11-50 employees</option>
+                                    <option value="51-200">51-200 employees</option>
+                                    <option value="201-500">201-500 employees</option>
+                                    <option value="500+">500+ employees</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="clipboard-list"></i>
+                            Job Requirements
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="job_title">Job Title <span class="required-star">*</span></label>
+                                <input type="text" id="job_title" placeholder="e.g. Senior Software Engineer" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="vacancies">Number of Vacancies <span class="required-star">*</span></label>
+                                <input type="number" id="vacancies" placeholder="e.g. 5" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="req_skills">Required Skills <span class="required-star">*</span></label>
+                                <input type="text" id="req_skills" placeholder="e.g. React, Node.js, SQL" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="req_exp">Experience Required <span class="required-star">*</span></label>
+                                <input type="text" id="req_exp" placeholder="e.g. 3-5 years" required>
+                            </div>
+                            <div class="input-group" style="grid-column: span 2;">
+                                <label for="job_desc">Job Description</label>
+                                <textarea id="job_desc" rows="4" placeholder="Describe the responsibilities and requirements..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="wallet"></i>
+                            Salary & Benefits
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="salary_range">Salary Range / Budget (LPA)</label>
+                                <input type="text" id="salary_range" placeholder="e.g. 20 - 30 LPA">
+                            </div>
+                            <div class="input-group">
+                                <label for="benefits">Benefits & Perks</label>
+                                <input type="text" id="benefits" placeholder="e.g. Insurance, PF, Stock Options">
+                            </div>
+                            <div class="input-group">
+                                <label for="work_type">Work Arrangement</label>
+                                <select id="work_type">
+                                    <option value="onsite">On-site</option>
+                                    <option value="remote">Remote</option>
+                                    <option value="hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i data-lucide="rocket"></i>
+                            Hiring Preferences
+                        </div>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="urgency">Hiring Urgency</label>
+                                <select id="urgency">
+                                    <option value="immediate">Immediate (Join in 15 days)</option>
+                                    <option value="standard">Standard (Join in 30-45 days)</option>
+                                    <option value="planned">Planned (Join in 60+ days)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="edu_req">Education Requirements</label>
+                                <input type="text" id="edu_req" placeholder="e.g. B.Tech / M.Tech">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <button type="submit" class="btn-submit">Register with Consultancy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        DataStore.checkAuth();
+        lucide.createIcons();
+
+        // Pre-fill email from session
+        const session = DataStore.getSession();
+        if (session && session.email) {
+            document.getElementById('email').value = session.email;
+            document.getElementById('email').readOnly = true;
+        }
+
+        let currentRole = 'employee';
+
+        function setRole(role) {
+            currentRole = role;
+            
+            // Update UI buttons
+            document.getElementById('btn-employee').classList.toggle('active', role === 'employee');
+            document.getElementById('btn-employer').classList.toggle('active', role === 'employer');
+
+            // Update form visibility
+            const employeeSection = document.getElementById('employee-sections');
+            const employerSection = document.getElementById('employer-sections');
+            
+            employeeSection.classList.toggle('active', role === 'employee');
+            employerSection.classList.toggle('active', role === 'employer');
+
+            // Toggle required attribute for the visible section only
+            employeeSection.querySelectorAll('[required]').forEach(el => {
+                if (role !== 'employee') {
+                    el.dataset.required = 'true';
+                    el.removeAttribute('required');
+                }
+            });
+            employerSection.querySelectorAll('[required]').forEach(el => {
+                if (role !== 'employer') {
+                    el.dataset.required = 'true';
+                    el.removeAttribute('required');
+                }
+            });
+
+            // Restore required status for the active section
+            const activeSection = role === 'employee' ? employeeSection : employerSection;
+            activeSection.querySelectorAll('[data-required="true"]').forEach(el => {
+                el.setAttribute('required', '');
+            });
+            
+            // Shared contact fields are always required, ensure they are set
+            ['email', 'password', 'phone'].forEach(id => {
+                document.getElementById(id).setAttribute('required', '');
+            });
+
+            lucide.createIcons();
+        }
+
+        // Resume upload handling
+        const resumeInput = document.getElementById('resume-input');
+        const fileNameSpan = document.getElementById('file-name');
+
+        resumeInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileNameSpan.textContent = `Selected: ${e.target.files[0].name}`;
+            }
+        });
+
+        document.getElementById('consultancy-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+
+            try {
+                btn.disabled = true;
+                btn.innerText = 'Registering...';
+
+                const formData = {
+                    role: currentRole,
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value,
+                    phone: document.getElementById('phone').value,
+                    timestamp: new Date().toISOString(),
+                    resume: ''
+                };
+
+                // Collect fields based on role
+                const sectionsId = currentRole === 'employee' ? 'employee-sections' : 'employer-sections';
+                const inputs = document.getElementById(sectionsId).querySelectorAll('input, select, textarea');
+                
+                inputs.forEach(input => {
+                    if (input.id && input.id !== 'resume-input') {
+                        let value = input.value;
+                        
+                        // Handle numeric conversions
+                        const numericFields = ['total_exp', 'current_salary', 'expected_salary', 'vacancies', 'passout_year'];
+                        if (numericFields.includes(input.id)) {
+                            value = value === '' ? null : parseFloat(value);
+                        }
+                        
+                        formData[input.id] = value;
+                    }
+                });
+
+                // Handle resume upload for job seekers — upload to Supabase Storage
+                if (currentRole === 'employee' && resumeInput.files.length > 0) {
+                    const file = resumeInput.files[0];
+                    const ext = file.name.split('.').pop();
+                    const fileName = `resume_${Date.now()}.${ext}`;
+
+                    btn.innerText = 'Uploading Resume...';
+
+                    const { data: uploadData, error: uploadError } = await window.supabaseClient
+                        .storage
+                        .from('Resumes')
+                        .upload(fileName, file, { upsert: false });
+
+                    if (uploadError) throw new Error('Resume upload failed: ' + uploadError.message);
+
+                    const { data: urlData } = window.supabaseClient
+                        .storage
+                        .from('Resumes')
+                        .getPublicUrl(fileName);
+
+                    // Store the path reference (used by admin to generate signed URLs)
+                    formData.resume = urlData.publicUrl;
+                    btn.innerText = 'Registering...';
+                }
+
+                const result = await DataStore.saveConsultancyUser(formData);
+                if (result.success) {
+                    // Automatic login after registration
+                    const session = { 
+                        email: formData.email, 
+                        role: 'user', 
+                        id: result.data.id,
+                        type: 'consultancy',
+                        timestamp: Date.now() 
+                    };
+                    sessionStorage.setItem('cz_session', JSON.stringify(session));
+
+                    alert('Consultancy registration successful! Your profile has been added to our network.');
+                    e.target.reset();
+                    window.location.href = 'index.html'; // Redirect to home after signup
+                } else {
+                    throw new Error(result.error || 'Failed to save registration.');
+                }
+            } catch (err) {
+                console.error('Registration error:', err);
+                alert('Error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+
+        // Initialize default role
+        setRole('employee');
+        console.log('Consultancy form initialized.');
+    </script>
+</body>
+</html>

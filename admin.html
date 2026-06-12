@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            background: #e2e8f0;
+            color: #64748b;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #0ea5e9;
+            color: white;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #10b981;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .back-link {
+            color: #64748b;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        select option {
+            background-color: white;
+            color: #1e293b;
+        }
+
+        .logout-btn {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2;
+            color: #ef4444;
+            border-color: #fecaca;
+        }
+
+        /* Login Overlay Styles */
+        #admin-login {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .login-card {
+            background: white;
+            padding: 48px;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .login-card h2 {
+            margin-bottom: 32px;
+            color: #0f172a;
+        }
+
+        .login-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .login-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .login-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+
+        .subtab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .subtab-btn.active {
+            background: white;
+            color: #0ea5e9;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-delete i {
+            width: 14px;
+            height: 14px;
+        }
+
+        #login-error {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Login Overlay -->
+    <div id="admin-login">
+        <div class="login-card">
+            <a href="index.html" class="back-link" style="justify-content: center; margin-bottom: 30px;">
+                <i data-lucide="arrow-left" style="width: 16px;"></i>
+                Back to Site
+            </a>
+            <h2>Admin Login</h2>
+            <form id="login-form">
+                <div class="login-group">
+                    <label for="admin-email">Email Address</label>
+                    <input type="email" id="admin-email" placeholder="admin@cz.com" required>
+                </div>
+                <div class="login-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-login">Login to Dashboard</button>
+                <p id="login-error">Invalid credentials. Please try again.</p>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-container hidden" id="main-dashboard">
+        <a href="index.html" class="back-link">
+            <i data-lucide="arrow-left" style="width: 16px;"></i>
+            Back to Site
+        </a>
+
+        <div class="header">
+            <h1>Admin Dashboard</h1>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <a href="javascript:void(0)" onclick="DataStore.exportToCSV('matrimony')" class="download-btn">
+                    <i data-lucide="download" style="width: 16px;"></i>
+                    Matrimony CSV
+                </a>
+                <a href="javascript:void(0)" onclick="DataStore.exportToCSV('interests')" class="download-btn" style="background: #8b5cf6;">
+                    <i data-lucide="download" style="width: 16px;"></i>
+                    Interests CSV
+                </a>
+                <a href="javascript:void(0)" onclick="DataStore.exportToCSV('consultancy')" class="download-btn">
+                    <i data-lucide="download" style="width: 16px;"></i>
+                    Consultancy CSV
+                </a>
+                <button onclick="adminLogout()" class="logout-btn">
+                    <i data-lucide="log-out" style="width: 16px;"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+
+        <div id="admin-cards-view">
+            <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 40px; padding-bottom: 40px;">
+                <!-- Consultancy Card -->
+                <div class="card" style="--accent: #0ea5e9; min-height: 240px; padding: 30px;" onclick="showTable('consultancy')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="briefcase"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Consultancy</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Manage job seeker and employer registrations.</p>
+                    <div class="value" id="consultancy-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">0 Users</div>
+                </div>
+
+                <!-- Projects Card -->
+                <div class="card" style="--accent: #8b5cf6; min-height: 240px; padding: 30px;" onclick="showTable('projects')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Projects</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Internal project tracking and management.</p>
+                    <div class="value" id="projects-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">0 Active</div>
+                </div>
+
+                <!-- Money Card -->
+                <div class="card" style="--accent: #10b981; min-height: 240px; padding: 30px;" onclick="showTable('money')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Money</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Revenue insights and subscription status.</p>
+                    <div class="value" id="money-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">$0.00</div>
+                </div>
+
+                <!-- Motivation Card -->
+                <div class="card" style="--accent: #f59e0b; min-height: 240px; padding: 30px;" onclick="showTable('motivation')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Motivation</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Update and manage daily inspiration quotes.</p>
+                    <div class="value" id="motivation-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">Active</div>
+                </div>
+
+                <!-- Online Training Card -->
+                <div class="card" style="--accent: #ec4899; min-height: 240px; padding: 30px;" onclick="showTable('training')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Training</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Manage student enrollments and course data.</p>
+                    <div class="value" id="training-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">0 Students</div>
+                </div>
+
+                <!-- Other Good Deals (Matrimony) Card -->
+                <div class="card" style="--accent: #ef4444; min-height: 240px; padding: 30px;" onclick="showTable('matrimony')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="gift"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Matrimony</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Manage profiles and track matrimony interests.</p>
+                    <div class="value" id="matrimony-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">0 Profiles</div>
+                </div>
+
+                <!-- Site Settings Card -->
+                <div class="card" style="--accent: #64748b; min-height: 240px; padding: 30px;" onclick="showTable('settings')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="settings"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Site Settings</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Update contact info and global configurations.</p>
+                    <div class="value" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">Configure</div>
+                </div>
+                
+                <!-- Interests Card -->
+                <div class="card" style="--accent: #8b5cf6; min-height: 240px; padding: 30px;" onclick="showTable('interests')">
+                    <div class="card-icon" style="width: 48px; height: 48px;">
+                        <i data-lucide="heart"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem;">Interests</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">View interests shared between users.</p>
+                    <div class="value" id="interests-count-card" style="font-size: 1.2rem; font-weight: 700; color: var(--accent);">0 Shared</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-table-view" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <button class="download-btn" onclick="hideTable()" style="background: #64748b; margin: 0; width: auto; padding-left: 20px; padding-right: 20px;">
+                    <i data-lucide="arrow-left" style="width: 16px;"></i>
+                    Back to Dashboard
+                </button>
+                <div id="consultancy-subtabs" class="hidden" style="display: flex; gap: 8px; background: #f1f5f9; padding: 6px; border-radius: 12px;">
+                    <button class="subtab-btn active" onclick="switchConsultancyTab('employee')">Job Seekers</button>
+                    <button class="subtab-btn" onclick="switchConsultancyTab('employer')">Employers</button>
+                    <button class="subtab-btn" onclick="switchConsultancyTab('matches')">Matches</button>
+                </div>
+            </div>
+
+            <div id="settings-section" class="hidden" style="background: white; padding: 40px; border-radius: 20px; border: 1px solid #e2e8f0; max-width: 600px;">
+                <h2 style="margin-bottom: 24px;">Contact Information</h2>
+                <form id="settings-form">
+                    <div class="login-group">
+                        <label>Full Name</label>
+                        <input type="text" id="config-name" placeholder="CZ Admin" required>
+                    </div>
+                    <div class="login-group">
+                        <label>Contact Email (Mail ID)</label>
+                        <input type="email" id="config-email" placeholder="info@cz.com" required>
+                    </div>
+                    <div class="login-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="config-phone" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="login-group">
+                        <label>WhatsApp Number</label>
+                        <input type="tel" id="config-whatsapp" placeholder="+91 98765 43210">
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button type="submit" class="btn-login" style="width: auto; padding-left: 40px; padding-right: 40px;">Save Settings</button>
+                        <button type="button" onclick="seedDummyData()" class="btn-login" style="width: auto; padding-left: 40px; padding-right: 40px; background: #8b5cf6;">Seed Dummy Profiles</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table id="data-table">
+                    <thead id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = { 
+            matrimony: [], 
+            consultancy: [], 
+            interests: [],
+            projects: [],
+            money: [],
+            motivation: [],
+            training: []
+        };
+
+        // ─── Auth ────────────────────────────────────────────────────────────────
+
+        function checkAuth() {
+            const session = DataStore.getSession();
+            if (session && session.role === 'admin') {
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('main-dashboard').classList.remove('hidden');
+                fetchData();
+            }
+        }
+
+        function adminLogout() {
+            DataStore.logout();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value;
+            const pass  = document.getElementById('admin-password').value;
+            const errEl = document.getElementById('login-error');
+            errEl.style.display = 'none';
+
+            const result = await DataStore.login(email, pass);
+            if (result.success && result.role === 'admin') {
+                checkAuth();
+            } else {
+                errEl.style.display = 'block';
+            }
+        });
+
+        // ─── Data ────────────────────────────────────────────────────────────────
+
+        async function fetchData() {
+            currentData.matrimony   = await DataStore.getProfiles();
+            currentData.consultancy = await DataStore.getConsultancyUsers();
+            currentData.interests   = await DataStore.getInterests();
+            currentData.motivation  = await DataStore.getQuotes();
+
+            if (document.getElementById('matrimony-count-card'))
+                document.getElementById('matrimony-count-card').innerText = `${currentData.matrimony.length} Profiles`;
+            if (document.getElementById('consultancy-count-card'))
+                document.getElementById('consultancy-count-card').innerText = `${currentData.consultancy.length} Users`;
+            if (document.getElementById('interests-count-card'))
+                document.getElementById('interests-count-card').innerText = `${currentData.interests.length} Shared`;
+            if (document.getElementById('motivation-count-card'))
+                document.getElementById('motivation-count-card').innerText = `${currentData.motivation.length} Quotes`;
+
+            const config = await DataStore.getConfig();
+            document.getElementById('config-name').value     = config.name     || '';
+            document.getElementById('config-email').value    = config.email    || '';
+            document.getElementById('config-phone').value    = config.phone    || '';
+            document.getElementById('config-whatsapp').value = config.whatsapp || '';
+        }
+
+        // ─── Tables ──────────────────────────────────────────────────────────────
+
+        async function renderTable(type) {
+            const head      = document.getElementById('table-head');
+            const body      = document.getElementById('table-body');
+            const container = document.querySelector('.table-container');
+
+            if (type === 'settings') {
+                container.classList.add('hidden');
+                document.getElementById('settings-section').classList.remove('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            document.getElementById('settings-section').classList.add('hidden');
+
+            const data = currentData[type];
+
+            if (!data || data.length === 0) {
+                head.innerHTML = '';
+                body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;">No records found yet.</td></tr>';
+                return;
+            }
+
+            if (type === 'interests') {
+                const enriched = await Promise.all(data.map(async i => {
+                    const from = await DataStore.getProfileById(i.from_id);
+                    const to   = await DataStore.getProfileById(i.to_id);
+                    return {
+                        id: i.id,
+                        'Date': new Date(i.created_at || i.timestamp).toLocaleString(),
+                        'From': from ? (from.fullname || from.name) : 'Unknown',
+                        'To':   to   ? (to.fullname   || to.name)   : 'Unknown',
+                        'Contact': from ? from.email : 'N/A'
+                    };
+                }));
+                const keys = Object.keys(enriched[0]).filter(k => k !== 'id');
+                head.innerHTML = `<tr>${keys.map(k => `<th>${k}</th>`).join('')}<th>Actions</th></tr>`;
+                body.innerHTML = enriched.map(row => `
+                    <tr>
+                        ${keys.map(k => `<td>${row[k]}</td>`).join('')}
+                        <td><button class="btn-delete" onclick="deleteRecord('interests','${row.id}')">
+                            <i data-lucide="trash-2"></i> Delete
+                        </button></td>
+                    </tr>`).join('');
+            } else {
+                const keys        = Object.keys(data[0]);
+                const displayKeys = keys.filter(k => k !== 'photo' && k !== 'id' && k !== 'timestamp' && k !== 'created_at');
+                head.innerHTML = `<tr>${displayKeys.map(k => `<th>${k.replace(/_/g,' ')}</th>`).join('')}${keys.includes('photo') ? '<th>Photo</th>' : ''}<th>Actions</th></tr>`;
+                body.innerHTML = data.map(row => `
+                    <tr>
+                        ${displayKeys.map(k => `<td>${row[k] != null ? row[k] : ''}</td>`).join('')}
+                        ${keys.includes('photo') ? `<td>${row.photo ? `<img src="${row.photo}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">` : 'None'}</td>` : ''}
+                        <td><button class="btn-delete" onclick="deleteRecord('${type}','${row.id}')">
+                            <i data-lucide="trash-2"></i> Delete
+                        </button></td>
+                    </tr>`).join('');
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function viewResume(resumeUrl, btn) {
+            try {
+                btn.disabled = true;
+                btn.innerText = 'Loading...';
+
+                // Extract file path from the storage URL
+                // URL format: https://xxx.supabase.co/storage/v1/object/public/resumes/filename.pdf
+                // For private bucket we extract just the filename
+                const parts = resumeUrl.split('/Resumes/');
+                if (parts.length < 2) throw new Error('Invalid resume URL format');
+                const fileName = parts[1];
+
+                const { data, error } = await window.supabaseClient
+                    .storage
+                    .from('Resumes')
+                    .createSignedUrl(fileName, 60 * 60); // valid for 1 hour
+
+                if (error) throw new Error(error.message);
+
+                window.open(data.signedUrl, '_blank');
+            } catch (err) {
+                alert('Could not open resume: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'View Resume';
+            }
+        }
+
+        async function deleteRecord(type, id) {
+            if (!confirm('Are you sure you want to delete this record? This cannot be undone.')) return;
+            if (type === 'matrimony')   await DataStore.deleteProfile(id);
+            else if (type === 'consultancy') await DataStore.deleteConsultancyUser(id);
+            else if (type === 'interests')   await DataStore.deleteInterest(id);
+            else if (type === 'motivation')  await DataStore.deleteQuote(id);
+            await fetchData();
+            if (type === 'motivation') renderMotivationTable();
+            else renderTable(type);
+        }
+
+        async function renderMotivationTable() {
+            const head      = document.getElementById('table-head');
+            const body      = document.getElementById('table-body');
+            const container = document.querySelector('.table-container');
+            const data      = currentData.motivation;
+
+            container.classList.remove('hidden');
+            document.getElementById('settings-section').classList.add('hidden');
+
+            head.innerHTML = `<tr>
+                <th style="width:80px;">ID</th>
+                <th>Quote Text</th>
+                <th style="width:250px;">Actions</th>
+            </tr>`;
+
+            const addRow = `<tr style="background:#f8fafc;">
+                <td>NEW</td>
+                <td><textarea id="new-quote-text" placeholder="Enter new motivation quote..." style="width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;resize:vertical;min-height:60px;"></textarea></td>
+                <td><button class="btn-delete" style="background:#10b981;" onclick="addNewQuote()">
+                    <i data-lucide="plus"></i> Add Quote
+                </button></td>
+            </tr>`;
+
+            body.innerHTML = addRow + data.map(q => `
+                <tr>
+                    <td>${q.id}</td>
+                    <td>
+                        <div id="quote-text-${q.id}" style="white-space:pre-wrap;">${q.text}</div>
+                        <textarea id="quote-edit-${q.id}" class="hidden" style="width:100%;padding:12px;border:1px solid #0ea5e9;border-radius:8px;font-family:inherit;resize:vertical;min-height:60px;">${q.text}</textarea>
+                    </td>
+                    <td>
+                        <div id="quote-actions-${q.id}">
+                            <button class="btn-delete" style="background:#0ea5e9;margin-right:8px;" onclick="toggleEditQuote('${q.id}',true)"><i data-lucide="edit-3"></i> Edit</button>
+                            <button class="btn-delete" onclick="deleteRecord('motivation','${q.id}')"><i data-lucide="trash-2"></i> Delete</button>
+                        </div>
+                        <div id="quote-save-${q.id}" class="hidden">
+                            <button class="btn-delete" style="background:#10b981;margin-right:8px;" onclick="saveQuote('${q.id}')"><i data-lucide="check"></i> Save</button>
+                            <button class="btn-delete" style="background:#64748b;" onclick="toggleEditQuote('${q.id}',false)"><i data-lucide="x"></i> Cancel</button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function addNewQuote() {
+            const text = document.getElementById('new-quote-text').value.trim();
+            if (!text) return alert('Please enter quote text');
+            await DataStore.saveQuote({ text });
+            await fetchData();
+            renderMotivationTable();
+        }
+
+        function toggleEditQuote(id, isEditing) {
+            document.getElementById(`quote-text-${id}`).classList.toggle('hidden', isEditing);
+            document.getElementById(`quote-edit-${id}`).classList.toggle('hidden', !isEditing);
+            document.getElementById(`quote-actions-${id}`).classList.toggle('hidden', isEditing);
+            document.getElementById(`quote-save-${id}`).classList.toggle('hidden', !isEditing);
+        }
+
+        async function saveQuote(id) {
+            const text = document.getElementById(`quote-edit-${id}`).value.trim();
+            if (!text) return alert('Quote text cannot be empty');
+            await DataStore.saveQuote({ id, text });
+            await fetchData();
+            renderMotivationTable();
+        }
+
+        // ─── Navigation ──────────────────────────────────────────────────────────
+
+        let consultancySubTab = 'employee';
+
+        function showTable(type) {
+            document.getElementById('admin-cards-view').classList.add('hidden');
+            document.getElementById('admin-table-view').classList.remove('hidden');
+            const subtabs = document.getElementById('consultancy-subtabs');
+            if (type === 'consultancy') {
+                subtabs.classList.remove('hidden');
+                renderConsultancyTable();
+            } else if (type === 'motivation') {
+                subtabs.classList.add('hidden');
+                renderMotivationTable();
+            } else {
+                subtabs.classList.add('hidden');
+                renderTable(type);
+            }
+        }
+
+        function hideTable() {
+            document.getElementById('admin-table-view').classList.add('hidden');
+            document.getElementById('admin-cards-view').classList.remove('hidden');
+        }
+
+        function switchConsultancyTab(role) {
+            consultancySubTab = role;
+            const btns = document.querySelectorAll('.subtab-btn');
+            btns[0].classList.toggle('active', role === 'employee');
+            btns[1].classList.toggle('active', role === 'employer');
+            btns[2].classList.toggle('active', role === 'matches');
+            renderConsultancyTable();
+        }
+
+        function renderConsultancyTable() {
+            const head      = document.getElementById('table-head');
+            const body      = document.getElementById('table-body');
+            const container = document.querySelector('.table-container');
+            const data      = currentData.consultancy;
+
+            container.classList.remove('hidden');
+            document.getElementById('settings-section').classList.add('hidden');
+
+            if (consultancySubTab === 'matches') { renderConsultancyMatches(); return; }
+
+            const filtered = data.filter(u => u.role === consultancySubTab);
+            if (filtered.length === 0) {
+                head.innerHTML = '';
+                body.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;">No ${consultancySubTab === 'employee' ? 'Job Seekers' : 'Employers'} found.</td></tr>`;
+                return;
+            }
+
+            const keys = Object.keys(filtered[0]);
+            const displayKeys = keys.filter(k => k !== 'role' && k !== 'id' && k !== 'timestamp' && k !== 'created_at' && k !== 'photo' && k !== 'resume');
+            head.innerHTML = `<tr>${displayKeys.map(k => `<th>${k.replace(/_/g,' ')}</th>`).join('')}<th>Resume</th><th>Actions</th></tr>`;
+            body.innerHTML = filtered.map(row => `
+                <tr>
+                    ${displayKeys.map(k => `<td>${row[k] != null ? row[k] : ''}</td>`).join('')}
+                    <td>${row.resume
+                        ? `<button onclick="viewResume('${row.resume}', this)" style="padding:4px 10px;background:#0ea5e9;color:#fff;border-radius:6px;border:none;cursor:pointer;font-size:12px;">View Resume</button>`
+                        : '<span style="color:#888;font-size:12px;">No resume</span>'
+                    }</td>
+                    <td><button class="btn-delete" onclick="deleteRecord('consultancy','${row.id}')"><i data-lucide="trash-2"></i> Delete</button></td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderConsultancyMatches() {
+            const head      = document.getElementById('table-head');
+            const body      = document.getElementById('table-body');
+            const js        = currentData.consultancy.filter(u => u.role === 'employee');
+            const emp       = currentData.consultancy.filter(u => u.role === 'employer');
+            const matches   = [];
+
+            js.forEach(j => emp.forEach(e => {
+                const roleMatch  = j.pref_job_role?.toLowerCase() === e.job_title?.toLowerCase();
+                const skillMatch = e.job_desc?.toLowerCase().includes(j.skills?.toLowerCase()) ||
+                                   j.skills?.toLowerCase().includes(e.job_title?.toLowerCase());
+                if (roleMatch || skillMatch) matches.push({ js: j, emp: e, score: roleMatch ? 'Exact Match' : 'High Potential' });
+            }));
+
+            if (matches.length === 0) {
+                head.innerHTML = '';
+                body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;">No matches found yet.</td></tr>';
+                return;
+            }
+
+            head.innerHTML = `<tr><th>Score</th><th>Job Seeker</th><th>Desired Role</th><th>Employer</th><th>Job Posting</th><th>Actions</th></tr>`;
+            body.innerHTML = matches.map(m => `
+                <tr>
+                    <td><span style="padding:4px 12px;border-radius:20px;font-size:0.8rem;background:${m.score==='Exact Match'?'#dcfce7;color:#166534':'#fef9c3;color:#854d0e'}">${m.score}</span></td>
+                    <td>${m.js.fullname} (${m.js.email})</td>
+                    <td>${m.js.pref_job_role}</td>
+                    <td>${m.emp.company_name}</td>
+                    <td>${m.emp.job_title}</td>
+                    <td><button class="download-btn" style="margin:0;padding:6px 12px;font-size:0.8rem;" onclick="alert('Notifying both parties...')">Notify Both</button></td>
+                </tr>`).join('');
+            lucide.createIcons();
+        }
+
+        // ─── Settings ────────────────────────────────────────────────────────────
+
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const config = {
+                name:      document.getElementById('config-name').value,
+                email:     document.getElementById('config-email').value,
+                phone:     document.getElementById('config-phone').value,
+                whatsapp:  document.getElementById('config-whatsapp').value
+            };
+            await DataStore.saveConfig(config);
+            alert('Settings saved successfully!');
+        });
+
+        async function seedDummyData() {
+            const dummyProfiles = [
+                { fullname: "Rahul Sharma", age: 29, gender: "Male", occupation: "Software Architect", location: "Bangalore", email: "rahul.s@example.com", phone: "+91 98765 43210" },
+                { fullname: "Priya Patel",  age: 26, gender: "Female", occupation: "Interior Designer", location: "Mumbai",    email: "priya.p@example.com",  phone: "+91 87654 32109" },
+                { fullname: "Anish Gupta",  age: 31, gender: "Male",   occupation: "Cardiologist",      location: "Delhi",     email: "dr.anish@example.com", phone: "+91 76543 21098" },
+                { fullname: "Sneha Reddy",  age: 27, gender: "Female", occupation: "Product Manager",   location: "Hyderabad", email: "sneha.r@example.com",  phone: "+91 99887 76655" }
+            ];
+            for (const p of dummyProfiles) await DataStore.saveProfile(p);
+            alert('Dummy profiles added successfully!');
+            await fetchData();
+        }
+
+        // ─── Init ────────────────────────────────────────────────────────────────
+        checkAuth();
+        lucide.createIcons();
+    </script>
+</body>
+</html>

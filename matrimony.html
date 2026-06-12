@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrimony Services | CZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="script.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: #09090b;
+            color: #ffffff;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
+            display: block;
+            margin: 0;
+        }
+
+        .matrimony-container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            padding: 40px 80px 100px 80px;
+            border-radius: 0;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+            box-sizing: border-box;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #f43f5e, #fb7185);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .header-section p {
+            color: #a1a1aa;
+            font-size: 1.1rem;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #f43f5e;
+            border-bottom: 1px solid rgba(244, 63, 94, 0.2);
+            padding-bottom: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .matrimony-container {
+                padding: 24px;
+                margin: 20px;
+                width: calc(100% - 40px);
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #d4d4d8;
+        }
+
+        .input-group input, 
+        .input-group select, 
+        .input-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus, 
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #f43f5e;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.1);
+        }
+
+        /* Fix dropdown option colors */
+        select option {
+            background-color: #18181b;
+            color: #ffffff;
+        }
+
+        .photo-upload {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .photo-upload:hover {
+            border-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.05);
+        }
+
+        .photo-upload i {
+            color: #f43f5e;
+            width: 48px;
+            height: 48px;
+        }
+
+        .photo-upload p {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(to right, #f43f5e, #fb7185);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(244, 63, 94, 0.2);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(244, 63, 94, 0.4);
+        }
+
+        .back-home {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+
+        /* Hide default file input */
+        #photo-input {
+            display: none;
+        }
+
+        .registration-hero-image {
+            width: 220px;
+            height: auto;
+            margin: 0 auto 30px auto;
+            display: block;
+            animation: pulse-glow 2.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(244, 63, 94, 0.3));
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(244, 63, 94, 0.3)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.5)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(244, 63, 94, 0.3)); }
+        }
+
+        .required-star {
+            color: #f43f5e;
+            margin-left: 2px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-actions">
+        <a href="javascript:void(0)" class="top-action-link" id="contact-btn">
+            <i data-lucide="mail"></i>
+            Contact
+        </a>
+    </div>
+
+    <a href="index.html" class="back-home">
+        <i data-lucide="arrow-left"></i>
+        Back Home
+    </a>
+
+
+    <div class="container">
+        <div class="matrimony-container">
+            <div class="header-section">
+                <img src="free_registration.png" alt="Free Registration" class="registration-hero-image">
+                <h1>Find Your Life Partner</h1>
+                <p>Enter your details to find compatible matches in our premium network.</p>
+            </div>
+
+            <form id="matrimony-form">
+                <!-- Section 1: Basic Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i data-lucide="user"></i>
+                        Basic Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="fullname">Full Name <span class="required-star">*</span></label>
+                            <input type="text" id="fullname" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="age">Age <span class="required-star">*</span></label>
+                            <input type="number" id="age" min="18" max="100" placeholder="e.g. 25" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="gender">Gender <span class="required-star">*</span></label>
+                            <select id="gender" required>
+                                <option value="" disabled selected>Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="marital-status">Marital Status <span class="required-star">*</span></label>
+                            <select id="marital-status" required>
+                                <option value="" disabled selected>Select Status</option>
+                                <option value="never-married">Never Married</option>
+                                <option value="divorced">Divorced</option>
+                                <option value="widowed">Widowed</option>
+                                <option value="awaiting-divorce">Awaiting Divorce</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="religion">Religion / Caste <span class="required-star">*</span></label>
+                            <input type="text" id="religion" placeholder="e.g. Hindu / Brahmin" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="mother-tongue">Mother Tongue <span class="required-star">*</span></label>
+                            <input type="text" id="mother-tongue" placeholder="e.g. Hindi, Malayalam" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="manglik">Manglik Status</label>
+                            <select id="manglik">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                                <option value="dont-know">Don't Know</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="email">Email Address <span class="required-star">*</span></label>
+                            <input type="email" id="email" placeholder="yourname@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="phone">Phone Number <span class="required-star">*</span></label>
+                            <input type="tel" id="phone" placeholder="+91 98765 43210" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Education & Career -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i data-lucide="briefcase"></i>
+                        Education & Profession
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="education">Highest Education <span class="required-star">*</span></label>
+                            <input type="text" id="education" placeholder="e.g. MBA, B.Tech" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="occupation">Occupation <span class="required-star">*</span></label>
+                            <input type="text" id="occupation" placeholder="e.g. Software Engineer" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="income">Annual Income <span class="required-star">*</span></label>
+                            <select id="income" required>
+                                <option value="" disabled selected>Select Income Range</option>
+                                <option value="0-5">0 - 5 Lakhs</option>
+                                <option value="5-10">5 - 10 Lakhs</option>
+                                <option value="10-20">10 - 20 Lakhs</option>
+                                <option value="20+">20+ Lakhs</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="location">Location <span class="required-star">*</span></label>
+                            <input type="text" id="location" placeholder="e.g. Bangalore, India" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Physical Appearance -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i data-lucide="sparkles"></i>
+                        Physical Appearance
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="height">Height (cm)</label>
+                            <input type="number" id="height" placeholder="e.g. 175">
+                        </div>
+                        <div class="input-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" placeholder="e.g. 70">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Photo Upload -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i data-lucide="camera"></i>
+                        Profile Photo
+                    </div>
+                    <label for="photo-input" class="photo-upload" id="upload-label">
+                        <i data-lucide="upload-cloud"></i>
+                        <p>Click or drag to upload your profile photo</p>
+                        <span id="file-name" style="color: #f43f5e; font-size: 0.8rem;"></span>
+                    </label>
+                    <input type="file" id="photo-input" accept="image/*">
+                </div>
+
+                <!-- Section 5: Preferences -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i data-lucide="heart"></i>
+                        Partner Preferences
+                    </div>
+                    <div class="input-group">
+                        <label for="preferences">Tell us what you're looking for</label>
+                        <textarea id="preferences" rows="4" placeholder="e.g. Looking for a well-educated, family-oriented person..."></textarea>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <button type="submit" class="btn-submit">Submit Profile</button>
+                    <div style="margin-top: 20px;">
+                        <a href="javascript:void(0)" onclick="DataStore.exportToCSV('matrimony')" style="color: #a1a1aa; text-decoration: none; font-size: 0.9rem;">
+                            <i data-lucide="download" style="width: 14px; vertical-align: middle;"></i>
+                            Download CSV Database
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        DataStore.checkAuth();
+        lucide.createIcons();
+
+        // Pre-fill email from session
+        const session = DataStore.getSession();
+        if (session && session.email) {
+            document.getElementById('email').value = session.email;
+            document.getElementById('email').readOnly = true;
+        }
+
+        // Photo upload handling
+        const photoInput = document.getElementById('photo-input');
+        const fileNameSpan = document.getElementById('file-name');
+        const uploadLabel = document.getElementById('upload-label');
+
+        photoInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileNameSpan.textContent = `Selected: ${e.target.files[0].name}`;
+            }
+        });
+
+        document.getElementById('matrimony-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            
+            try {
+                btn.disabled = true;
+                btn.innerText = 'Creating Profile...';
+
+                const profile = {
+                    fullname: document.getElementById('fullname').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    age: parseInt(document.getElementById('age').value) || null,
+                    gender: document.getElementById('gender').value,
+                    marital_status: document.getElementById('marital-status').value,
+                    religion: document.getElementById('religion').value,
+                    mother_tongue: document.getElementById('mother-tongue').value,
+                    manglik: document.getElementById('manglik').value,
+                    education: document.getElementById('education').value,
+                    occupation: document.getElementById('occupation').value,
+                    income: document.getElementById('income').value,
+                    location: document.getElementById('location').value,
+                    height: parseInt(document.getElementById('height').value) || null,
+                    weight: parseInt(document.getElementById('weight').value) || null,
+                    preferences: document.getElementById('preferences').value,
+                    photo: ''
+                };
+
+                // Handle photo upload
+                const file = photoInput.files[0];
+                if (file) {
+                    profile.photo = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                const result = await DataStore.saveProfile(profile);
+                
+                if (result.success) {
+                    // Automatic login after registration
+                    const session = { 
+                        email: profile.email, 
+                        role: 'user', 
+                        id: result.data.id,
+                        type: 'matrimony',
+                        timestamp: Date.now() 
+                    };
+                    sessionStorage.setItem('cz_session', JSON.stringify(session));
+                    
+                    alert('Profile stored successfully in cloud database!');
+                    window.location.href = `matches.html?id=${result.data.id}`;
+                } else {
+                    throw new Error(result.error || 'Failed to save profile.');
+                }
+            } catch (err) {
+                console.error('Registration error:', err);
+                alert('Error: ' + err.message);
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+    </script>
+</body>
+</html>

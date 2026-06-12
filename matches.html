@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potential Matches | CZ Matrimony</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="data-store.js"></script>
+    <script src="script.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: #09090b;
+            color: #ffffff;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .matches-main {
+            width: 100%;
+            padding: 60px 80px;
+            box-sizing: border-box;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            padding: 24px 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            color: #a1a1aa;
+            font-weight: 600;
+        }
+
+        .filter-group select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+        }
+
+        .filter-group select option {
+            background-color: #18181b;
+            color: white;
+        }
+
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        .match-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 32px;
+            transition: all 0.3s;
+        }
+
+        .profile-img {
+            width: 60px;
+            height: 60px;
+            background: #f43f5e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            overflow: hidden;
+            object-fit: cover;
+        }
+
+        .profile-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn-select {
+            width: 100%;
+            padding: 12px;
+            background: #f43f5e;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .btn-interest {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-interest:hover {
+            background: rgba(244, 63, 94, 0.1);
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+
+        .btn-interest.shared {
+            background: #f43f5e;
+            color: white;
+            border: none;
+        }
+
+        .back-home {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            z-index: 100;
+        }
+
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #18181b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #a1a1aa;
+            cursor: pointer;
+        }
+
+        .detail-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #f43f5e;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            color: #ffffff;
+        }
+
+        .register-banner {
+            background: linear-gradient(to right, #f43f5e, #fb7185);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-register-now {
+            background: white;
+            color: #f43f5e;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-actions">
+        <a href="javascript:void(0)" class="top-action-link" id="contact-btn">
+            <i data-lucide="mail"></i>
+            Contact
+        </a>
+    </div>
+
+    <a href="index.html" class="back-home">Back Home</a>
+    <main class="matches-main">
+        <div class="matches-header">
+            <h1 id="user-greeting">Explore Profiles</h1>
+            <p>Connect with compatible partners in our premium network.</p>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>Age Range</label>
+                <select id="filter-age">
+                    <option value="all">All Ages</option>
+                    <option value="18-25">18 - 25</option>
+                    <option value="26-35">26 - 35</option>
+                    <option value="36+">36+</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Gender</label>
+                <select id="filter-gender">
+                    <option value="all">All Genders</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Location</label>
+                <select id="filter-location">
+                    <option value="all">All Locations</option>
+                    <option value="mumbai">Mumbai</option>
+                    <option value="bangalore">Bangalore</option>
+                    <option value="delhi">Delhi</option>
+                </select>
+            </div>
+            <button onclick="loadMatches()" style="margin-left: auto; background: #f43f5e; color: white; border: none; padding: 10px 24px; border-radius: 12px; font-weight: 600; cursor: pointer;">Apply Filters</button>
+        </div>
+
+        <div id="registration-banner" class="register-banner" style="display: none;">
+            <div>
+                <h3 style="margin-bottom: 4px;">Join CZ Matrimony</h3>
+                <p style="font-size: 0.9rem; opacity: 0.9;">Register your profile to see full details and share interest.</p>
+            </div>
+            <a href="matrimony.html" class="btn-register-now">Register Now</a>
+        </div>
+
+        <div class="matches-grid" id="matches-container"></div>
+    </main>
+
+    <!-- Details Modal -->
+    <div id="details-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i data-lucide="x"></i>
+            </button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+
+    <script>
+        DataStore.checkAuth();
+        const container = document.getElementById('matches-container');
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentUserId = urlParams.get('id');
+
+        // If no ID in URL, check session
+        const session = DataStore.getSession();
+        if (!currentUserId && session && session.role === 'user' && session.type === 'matrimony') {
+            currentUserId = session.id;
+        }
+
+        async function loadMatches() {
+            const profiles = await DataStore.getProfiles();
+            const ageFilter = document.getElementById('filter-age').value;
+            const genderFilter = document.getElementById('filter-gender').value;
+            const locationFilter = document.getElementById('filter-location').value;
+            
+            if (!currentUserId) {
+                document.getElementById('registration-banner').style.display = 'flex';
+                document.getElementById('user-greeting').innerText = 'Explore Potential Partners';
+            } else {
+                const currentUser = await DataStore.getProfileById(currentUserId);
+                if (currentUser) {
+                    document.getElementById('user-greeting').innerText = `Welcome, ${currentUser.fullname || currentUser.name}`;
+                }
+            }
+
+            const filtered = profiles.filter(p => {
+                if (p.id == currentUserId) return false;
+                
+                // Gender Filter
+                if (genderFilter !== 'all' && p.gender?.toLowerCase() !== genderFilter) return false;
+                
+                // Location Filter (Basic string match)
+                if (locationFilter !== 'all' && !p.location?.toLowerCase().includes(locationFilter)) return false;
+                
+                // Age Filter
+                if (ageFilter !== 'all') {
+                    const age = parseInt(p.age);
+                    if (ageFilter === '18-25' && (age < 18 || age > 25)) return false;
+                    if (ageFilter === '26-35' && (age < 26 || age > 35)) return false;
+                    if (ageFilter === '36+' && age < 36) return false;
+                }
+                
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 100px; color: #a1a1aa;">No profiles match your filters. Try broadening your search!</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(p => `
+                <div class="match-card">
+                    <div class="profile-img">
+                        ${p.photo ? `<img src="${p.photo}" alt="${p.name}">` : (p.name ? p.name.charAt(0) : '?')}
+                    </div>
+                    <h3>${p.fullname || p.name || 'Anonymous'}</h3>
+                    <p>${p.age || '?'} years • ${p.location || 'Unknown'}</p>
+                    <p style="font-size: 0.8rem; color: #a1a1aa; margin-bottom: 20px;">${p.occupation || ''}</p>
+                    
+                    ${currentUserId ? `
+                        <button class="btn-select" onclick="viewDetails('${p.id}')">View Details</button>
+                        <button class="btn-interest" onclick="shareInterest(this, '${p.id}')">
+                            <i data-lucide="heart"></i>
+                            Share Interest
+                        </button>
+                    ` : `
+                        <button class="btn-select" onclick="window.location.href='matrimony.html'" style="background: rgba(255,255,255,0.1);">Register to View</button>
+                    `}
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        async function viewDetails(id) {
+            const p = await DataStore.getProfileById(id);
+            if (!p) return;
+
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 30px;">
+                    <div class="profile-img" style="width: 100px; height: 100px; margin-bottom: 0;">
+                        ${p.photo ? `<img src="${p.photo}" alt="${p.fullname || p.name}">` : (p.fullname || p.name).charAt(0)}
+                    </div>
+                    <div>
+                        <h2 style="font-size: 1.8rem;">${p.fullname || p.name}</h2>
+                        <p style="color: #a1a1aa;">${p.age} years • ${p.location}</p>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Profession</div>
+                    <div class="detail-value">${p.occupation}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Education</div>
+                    <div class="detail-value">${p.education}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Religion / Caste</div>
+                    <div class="detail-value">${p.religion || 'Not specified'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Income</div>
+                    <div class="detail-value">${p.income} Lakhs / year</div>
+                </div>
+                <div class="detail-item" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <div class="detail-label">Height</div>
+                        <div class="detail-value">${p.height || '--'} cm</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Weight</div>
+                        <div class="detail-value">${p.weight || '--'} kg</div>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Preferences</div>
+                    <div class="detail-value">${p.preferences || 'Open to all'}</div>
+                </div>
+
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 20px; font-style: italic;">
+                    Contact information is hidden for privacy. Share interest to initiate contact.
+                </p>
+            `;
+
+            document.getElementById('details-modal').style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('details-modal').style.display = 'none';
+        }
+
+        // Close modal on escape or click outside
+        window.onclick = (e) => {
+            if (e.target == document.getElementById('details-modal')) closeModal();
+        }
+        window.onkeydown = (e) => {
+            if (e.key === 'Escape') closeModal();
+        }
+
+        async function shareInterest(btn, toId) {
+            if (!currentUserId) {
+                alert('Please register or "log in" by submitting your profile first to share interest.');
+                return;
+            }
+
+            const result = await DataStore.saveInterest(currentUserId, toId);
+            if (result.success) {
+                btn.classList.add('shared');
+                btn.innerHTML = '<i data-lucide="check"></i> Interest Shared';
+                lucide.createIcons();
+                alert('Interest shared successfully! The user will be notified.');
+            } else {
+                alert(result.message);
+            }
+        }
+
+        loadMatches();
+        lucide.createIcons();
+    </script>
+</body>
+</html>
